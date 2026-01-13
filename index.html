@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PINTURTAK AI | Master Edition</title>
+    <style>
+        body { 
+            background: #020617; color: white; font-family: 'Segoe UI', sans-serif; 
+            display: flex; flex-direction: column; align-items: center; justify-content: center; 
+            height: 100vh; margin: 0; overflow: hidden; transition: 0.5s;
+        }
+
+        .app-container {
+            background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.1); width: 90%; max-width: 400px; 
+            padding: 25px; border-radius: 35px; box-shadow: 0 50px 100px -20px rgba(0, 0, 0, 0.8);
+            text-align: center; position: relative;
+        }
+
+        /* Yapımcı Logosu - 3 kez tıklanabilir */
+        .logo { 
+            font-size: 2.2rem; font-weight: 900; letter-spacing: 5px; 
+            margin-bottom: 20px; cursor: pointer; user-select: none;
+        }
+        .logo span { color: #3b82f6; text-shadow: 0 0 15px #3b82f6; }
+
+        .menu-grid { display: flex; flex-direction: column; gap: 12px; }
+        .menu-item {
+            background: rgba(255, 255, 255, 0.05); padding: 18px; border-radius: 20px; 
+            cursor: pointer; border: 1px solid rgba(59, 130, 246, 0.2); transition: 0.3s; text-align: left;
+        }
+        .menu-item:hover { background: rgba(59, 130, 246, 0.2); transform: scale(1.02); }
+        .menu-item h3 { margin: 0; font-size: 1rem; color: #60a5fa; }
+        .menu-item p { margin: 5px 0 0; font-size: 0.75rem; color: #94a3b8; }
+
+        #chat-section { display: none; width: 100%; }
+        #chat-window {
+            height: 280px; overflow-y: auto; text-align: left;
+            background: rgba(0, 0, 0, 0.2); border-radius: 20px;
+            padding: 15px; margin-bottom: 15px; font-size: 0.9rem; border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        input { 
+            width: 100%; padding: 15px; background: rgba(0, 0, 0, 0.4); 
+            border: 1px solid #1e293b; border-radius: 18px; color: white;
+            box-sizing: border-box; outline: none; margin-bottom: 10px;
+        }
+
+        .back-btn { font-size: 0.8rem; color: #94a3b8; cursor: pointer; margin-bottom: 10px; display: block; }
+        img { width: 100%; border-radius: 15px; margin-top: 10px; box-shadow: 0 0 20px rgba(59, 130, 246, 0.3); }
+    </style>
+</head>
+<body onclick="startNova()">
+
+    <div class="app-container" id="mainContainer">
+        <div class="logo" onclick="devModeCheck()">PINTURTAK<span>></span></div>
+
+        <div id="main-menu" class="menu-grid">
+            <div class="menu-item" onclick="startMode('sohbet')">
+                <h3>🤖 Nova ile Sohbet</h3>
+                <p>Arkadaşça bir sohbet başlat.</p>
+            </div>
+            <div class="menu-item" onclick="startMode('odev')">
+                <h3>📚 Ödev Yardımcısı</h3>
+                <p>Dersler ve karmaşık sorular için.</p>
+            </div>
+            <div class="menu-item" onclick="startMode('gorsel')">
+                <h3>🎨 Görsel Tasarımcı</h3>
+                <p>Hayalindekileri fotoğrafa dönüştür.</p>
+            </div>
+        </div>
+
+        <div id="chat-section">
+            <span class="back-btn" onclick="location.reload()">← Menüye Dön</span>
+            <div id="chat-window" id="chatWin"></div>
+            <input type="text" id="userInput" placeholder="Bir şeyler yaz...">
+            <button style="width:100%; padding:15px; border-radius:15px; border:none; background:#3b82f6; color:white; font-weight:bold; cursor:pointer;" onclick="handleInput()">GÖNDER</button>
+        </div>
+    </div>
+
+    <script>
+        let currentMode = "";
+        let isStarted = false;
+        let clickCount = 0;
+
+        // YAPIMCI GİRİŞİ (Gizli Şifre: 1453 - İstediğinle değiştir)
+        function devModeCheck() {
+            clickCount++;
+            if(clickCount === 3) {
+                let pass = prompt("Yapımcı Şifresi:");
+                if(pass === "1453") {
+                    document.body.style.background = "linear-gradient(135deg, #1e1b4b 0%, #312e81 100%)";
+                    document.getElementById("mainContainer").style.borderColor = "#fbbf24";
+                    speak("Hoş geldin Efendi Yapımcı. Tüm sistemler emrinde.");
+                    alert("YAPIMCI MODU: Görünüm özelleştirildi ve yetki verildi.");
+                } else {
+                    alert("Yetkisiz kullanıcı!");
+                }
+                clickCount = 0;
+            }
+        }
+
+        function speak(text) {
+            const msg = new SpeechSynthesisUtterance();
+            msg.text = text; msg.lang = "tr-TR"; msg.pitch = 1.1;
+            window.speechSynthesis.speak(msg);
+        }
+
+        function startNova() { if(!isStarted) { isStarted = true; } }
+
+        function startMode(mode) {
+            currentMode = mode;
+            document.getElementById("main-menu").style.display = "none";
+            document.getElementById("chat-section").style.display = "block";
+            let mText = mode === 'odev' ? "Ödev Yardımcısı aktif. Sorunu sorabilirsin." : (mode === 'gorsel' ? "Görsel Mod aktif. Ne çizmemi istersin?" : "Selam! Ben Nova, hadi sohbet edelim.");
+            document.getElementById("chat-window").innerHTML = `<div style="color:#60a5fa"><b>PINTURTAK:</b> ${mText}</div>`;
+            speak(mText);
+        }
+
+        async function handleInput() {
+            const inputField = document.getElementById("userInput");
+            const chat = document.getElementById("chat-window");
+            const val = inputField.value.trim();
+            if(!val) return;
+
+            chat.innerHTML += `<div><b>Sen:</b> ${val}</div>`;
+            inputField.value = "";
+
+            if(currentMode === "gorsel" || val.toLowerCase().includes("çiz")) {
+                let prompt = val.replace(/çiz|yap|resmi/g, "").trim();
+                const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt || "cyberpunk city")}?width=512&height=512&nologo=true`;
+                chat.innerHTML += `<div><b>PINTURTAK:</b> '${prompt}' görselini hazırladım.</div><img src="${imgUrl}">`;
+                speak("Görselin hazır.");
+            } else {
+                let response = currentMode === "odev" ? "Bu konuyu derinlemesine analiz ettim, işte cevabın..." : "Harika bir fikir, kesinlikle katılıyorum!";
+                chat.innerHTML += `<div style="color:#60a5fa"><b>PINTURTAK:</b> ${response}</div>`;
+                speak(response);
+            }
+            chat.scrollTop = chat.scrollHeight;
+        }
+    </script>
+</body>
+</html>
